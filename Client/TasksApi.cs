@@ -1321,12 +1321,20 @@ namespace InfluxDB.Client
             if (cron != null)
             {
                 repetition += "cron: ";
-                repetition += "\"" + cron + "\"";
+                repetition += "\"" + EscapeFluxString(cron) + "\"";
             }
 
-            task.Flux = $"{flux}\n\noption task = {{name: \"{name}\", {repetition}}}";
+            task.Flux = $"{flux}\n\noption task = {{name: \"{EscapeFluxString(name)}\", {repetition}}}";
 
             return task;
+        }
+
+        private static string EscapeFluxString(string value)
+        {
+            return value
+                .Replace("\\", "\\\\")
+                .Replace("\"", "\\\"")
+                .Replace("${", "\\${");
         }
     }
 }
