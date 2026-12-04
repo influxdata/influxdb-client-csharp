@@ -56,4 +56,3 @@ namespace InfluxDB.Client.Test
         }
     }
 }
-
