@@ -1066,7 +1066,7 @@ namespace InfluxDB.Client
                 {
                     if (it is string str)
                     {
-                        return $"\"{str}\"";
+                        return $"\"{EscapeTomlString(str)}\"";
                     }
 
                     return it.ToString();
@@ -1075,10 +1075,10 @@ namespace InfluxDB.Client
                 config.Append(string.Join(", ", values));
                 config.Append("]");
             }
-            else if (value is string)
+            else if (value is string stringValue)
             {
                 config.Append('"');
-                config.Append(value);
+                config.Append(EscapeTomlString(stringValue));
                 config.Append('"');
             }
             else if (value is bool b)
@@ -1091,6 +1091,13 @@ namespace InfluxDB.Client
             }
 
             config.Append("\n");
+        }
+
+        private static string EscapeTomlString(string value)
+        {
+            return value
+                .Replace("\\", "\\\\")
+                .Replace("\"", "\\\"");
         }
     }
 }
