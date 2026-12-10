@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using InfluxDB.Client.Api.Domain;
 using InfluxDB.Client.Core;
@@ -19,6 +20,38 @@ namespace InfluxDB.Client.Test
         public void SetUp()
         {
             _mapper = new MeasurementMapper();
+        }
+
+        [Test]
+        public void NonStringTagsAndFieldsUseInvariantCulture()
+        {
+            var poco = new CulturePoco
+            {
+                Tag = 1.5,
+                Created = new DateTime(2026, 1, 31, 13, 14, 15, DateTimeKind.Utc)
+            };
+
+            var previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+
+                var lineProtocol = _mapper.ToPoint(poco, WritePrecision.S).ToLineProtocol();
+
+                Assert.AreEqual("poco,tag=1.5 created=\"01/31/2026 13:14:15\"", lineProtocol);
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
+        }
+
+        [Measurement("poco")]
+        private class CulturePoco
+        {
+            [Column("tag", IsTag = true)] public double Tag { get; set; }
+
+            [Column("created")] public DateTime Created { get; set; }
         }
 
         [Test]
