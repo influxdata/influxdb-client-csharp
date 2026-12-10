@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -71,7 +72,7 @@ namespace InfluxDB.Client.Internal
                     : propertyInfo.Property.Name;
                 if (propertyInfo.Column.IsTag)
                 {
-                    point = point.Tag(name, value.ToString());
+                    point = point.Tag(name, Convert.ToString(value, CultureInfo.InvariantCulture));
                 }
                 else if (propertyInfo.Column.IsTimestamp)
                 {
@@ -153,7 +154,7 @@ namespace InfluxDB.Client.Internal
                     }
                     else
                     {
-                        point = point.Field(name, value.ToString());
+                        point = point.Field(name, Convert.ToString(value, CultureInfo.InvariantCulture));
                     }
                 }
             }
