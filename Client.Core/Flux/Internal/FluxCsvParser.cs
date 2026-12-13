@@ -308,6 +308,8 @@ namespace InfluxDB.Client.Core.Flux.Internal
                         };
                     case "base64Binary":
                         return Convert.FromBase64String(strValue);
+                    // "dateTime" without a format suffix uses the default RFC 3339 format
+                    case "dateTime":
                     case "dateTime:RFC3339":
                     case "dateTime:RFC3339Nano":
                         return InstantPattern.ExtendedIso.Parse(strValue).Value;
