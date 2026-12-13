@@ -310,6 +310,36 @@ namespace Client.Legacy.Test
         }
 
         [Test]
+        public void MappingDateTimeWithoutFormat()
+        {
+            var data =
+                "#datatype,string,long,dateTime,dateTime,dateTime,long,string,string,string,dateTime\n"
+                + "#group,false,false,false,false,false,false,false,false,false,true\n"
+                + "#default,_result,,,,,,,,,\n"
+                + ",result,table,_start,_stop,_time,_value,_field,_measurement,host,value\n"
+                + ",,0,1970-01-01T00:00:10Z,1970-01-01T00:00:20Z,1970-01-01T00:00:10Z,10,free,mem,A,1970-01-01T00:00:10.999999999Z\n"
+                + ",,0,1970-01-01T00:00:10Z,1970-01-01T00:00:20Z,1970-01-01T00:00:10Z,10,free,mem,A,\n";
+
+            var tables = ParseFluxResponse(data);
+
+            Assert.IsNotNull(tables.Count == 1);
+
+            var records = tables[0].Records;
+
+            Assert.That(records.Count == 2);
+
+            Assert.That(InstantPattern.ExtendedIso.Parse("1970-01-01T00:00:10Z").Value.Equals(records[0].GetStart()));
+            Assert.That(InstantPattern.ExtendedIso.Parse("1970-01-01T00:00:20Z").Value.Equals(records[0].GetStop()));
+            Assert.That(InstantPattern.ExtendedIso.Parse("1970-01-01T00:00:10Z").Value.Equals(records[0].GetTime()));
+
+            var timeSeconds = Instant.Add(new Instant(), Duration.FromSeconds(10L));
+            var timeNanos = Instant.Add(timeSeconds, Duration.FromNanoseconds(999999999L));
+
+            Assert.That(timeNanos.Equals(records[0].GetValueByKey("value")));
+            Assert.IsNull(records[1].GetValueByKey("value"));
+        }
+
+        [Test]
         public void MappingDuration()
         {
             var data =
