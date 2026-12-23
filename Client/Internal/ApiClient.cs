@@ -172,11 +172,15 @@ namespace InfluxDB.Client.Api.Client
 
             _signout = true;
 
+            var request = new RestRequest("/api/v2/signout", Method.Post)
+            {
+                CookieContainer = _cookieContainerCookieContainer,
+                Authenticator = _authenticator
+            };
+            RestClient.ExecuteAsync(request).ConfigureAwait(false).GetAwaiter().GetResult();
+
             _initializedSessionTokens = false;
             _cookieContainerCookieContainer = null;
-
-            var request = new RestRequest("/api/v2/signout", Method.Post);
-            RestClient.ExecuteAsync(request).ConfigureAwait(false).GetAwaiter().GetResult();
             _authenticator = null;
         }
     }
